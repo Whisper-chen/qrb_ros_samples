@@ -1,0 +1,12 @@
+Source: ros-lyrical-sample-resnet101
+Section: misc
+Priority: optional
+Maintainer: Fulan Liu <fulaliu@qti.qualcomm.com>
+Build-Depends: debhelper-compat (= 13), python3-pytest <!nocheck>, ros-lyrical-ament-copyright <!nocheck>, ros-lyrical-ament-flake8 <!nocheck>, ros-lyrical-ament-pep257 <!nocheck>, python3-all, python3-setuptools, dh-python
+Homepage: 
+Standards-Version: 3.9.2
+
+Package: ros-lyrical-sample-resnet101
+Architecture: any
+Depends: ${python3:Depends}, ${misc:Depends}, ros-lyrical-ament-index-python, ros-lyrical-cv-bridge, ros-lyrical-image-publisher, ros-lyrical-launch-ros, ros-lyrical-qrb-ros-camera (>= 2.0.0), ros-lyrical-qrb-ros-nn-inference (>= 1.1.1), ros-lyrical-qrb-ros-tensor-list-msgs, ros-lyrical-rclcpp-components, ros-lyrical-rclpy, ros-lyrical-sensor-msgs, ros-lyrical-std-msgs
+Description: Imagenet classifier and general purpose backbone with resnet101 model

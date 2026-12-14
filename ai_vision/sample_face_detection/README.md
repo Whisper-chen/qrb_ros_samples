@@ -1,6 +1,10 @@
-# AI Sample Face Detection
+<div align="center">
+  <h1>AI Samples - Face Detection</h1>
+  <img src="https://github.com/qualcomm-qrb-ros/qrb_ros_samples/blob/gif/ai_vision/sample_face_detection/resource/facedet_cam_output.gif" style="zoom:80%;" />      
+  <a href="https://ubuntu.com/download/qualcomm-iot" target="_blank"><img src="https://img.shields.io/badge/Qualcomm%20Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Qualcomm Ubuntu"></a>
+  <a href="https://docs.ros.org/en/jazzy/" target="_blank"><img src="https://img.shields.io/badge/ROS%20Jazzy-1c428a?style=for-the-badge&logo=ros&logoColor=white" alt="Jazzy"></a>
+</div>
 
-![](./resource/face_detection_cam.gif)
 
 ## 👋 Overview
 
@@ -16,29 +20,44 @@ For model information, please refer to [MediaPipe-Face-Detection - Qualcomm AI H
 
 | ROS Node         | Description                                                  |
 | ---------------- | ------------------------------------------------------------ |
-| qrb_ros_face_detector | qrb_ros_face_detector is a Python-based ros jazzy packages that processes face images. This ROS node subscribes to an image topic, and publishes face image result topic after pre/post processing. ` |
+| qrb_ros_face_detector | qrb_ros_face_detector is a Python-based ros jazzy packages that processes face images. This ROS node subscribes to an image topic, and publishes face image result topic after pre/post processing. |
 | [qrb_ros_nn_inference](https://github.com/qualcomm-qrb-ros/qrb_ros_nn_inference) | qrb_ros_nn_inference is a ROS2 package for performing neural network model, providing AI-based perception for robotics applications. |
 | [qrb ros camera](https://github.com/qualcomm-qrb-ros/qrb_ros_camera) | Qualcomm ROS 2 package that captures images with parameters and publishes them to ROS topics. |
 | [image_publisher_node](https://github.com/ros-perception/image_pipeline) | image_publisher is  a ros jazzy packages, can publish image ros topic with local path. |
+| [usb_cam](https://github.com/ros-drivers/usb_cam) | A ROS Driver for V4L2 USB cameras, can publish video stream from a USB webcam. |
 
 
 ## 🔎 Table of contents
 
   * [Used ROS Topics](#-used-ros-topics)
   * [Supported targets](#-supported-targets)
-  * [Usage](#-usage)
-  * [Build from source](#-build-from-source)
-  * [Contributing](#-contributing)
-  * [Contributors](#%EF%B8%8F-contributors)
-  * [FAQs](#-faqs)
-  * [License](#-license)
+  - [Installation](#-installation)
+    - [Prerequisites](#--prerequisites)
+    - [Add Qualcomm IOT PPA repository](#add-qualcomm-iot-ppa-repository)
+- [👋 Overview](#-overview)
+- [Pipeline Flow For Face Detection](#pipeline-flow-for-face-detection)
+- [🔎 Table of contents](#-table-of-contents)
+- [⚓ Used ROS Topics](#-used-ros-topics)
+- [🎯 Supported targets](#-supported-targets)
+- [✨ Installation](#-installation)
+  - [  Prerequisites](#--prerequisites)
+  - [Add Qualcomm IOT PPA repository](#add-qualcomm-iot-ppa-repository)
+- [🚀 Usage](#-usage)
+- [👨‍💻 Build from source](#-build-from-source)
+  - [Prerequisites](#prerequisites)
+  - [Dependencies](#dependencies)
+  - [Build Steps](#build-steps)
+- [🤝 Contributing](#-contributing)
+- [❤️ Contributors](#️-contributors)
+- [❔ FAQs](#-faqs)
+- [📜 License](#-license)
 
 ## ⚓ Used ROS Topics 
 
 | ROS Topic | Type                         | Published By     |
 | --------- | ---------------------------- | ---------------- |
 | `/mediaface_det_image`  | `< sensor_msgs.msg.Image > ` | `qrb_ros_face_detector` |
-| `/image_raw`                   | `<sensor_msgs.msg.Image> `  | `image_publisher_node, camera_node` |
+| `/image_raw`                   | `<sensor_msgs.msg.Image> `  | `image_publisher_node, camera_node, usb_cam_node` |
 | `/face_detector_input_tensor ` | `<qrb_ros_tensor_list_msgs.msg.TensorList> ` | `qrb_ros_face_detector`     |
 | `/face_detector_output_tensor ` | `<qrb_ros_tensor_list_msgs.msg.TensorList> ` | `qrb_ros_nn_inference`     |
 | `/face_landmark_input_tensor ` | `<qrb_ros_tensor_list_msgs.msg.TensorList> ` | `qrb_ros_face_detector`     |
@@ -61,16 +80,33 @@ For model information, please refer to [MediaPipe-Face-Detection - Qualcomm AI H
   </tr>
 </table>
 
+---
+
+## ✨ Installation
+This section details how to install the `qrb_ros_interfaces` packages. The recommended approach for most users is to install the packages from the Qualcomm PPA repository(if available in QCOM PPA).  
+
+### <a name="prereq"></a>  Prerequisites
+- [Install ROS 2 Jazzy](https://docs.ros.org/en/jazzy/index.html)
+- [Ubuntu image installation instructions for your target platform](https://ubuntu.com/download/qualcomm-iot)
+
+### Add Qualcomm IOT PPA repository
+```shell
+sudo add-apt-repository ppa:ubuntu-qcom-iot/qcom-ppa
+sudo add-apt-repository ppa:ubuntu-qcom-iot/qirp
+sudo apt update
+
+# install sample-face-detection package
+sudo apt install ros-jazzy-sample-face-detection
+```
+
 ## 🚀 Usage
 
 <details>
   <summary>Usage details</summary>
 
 ```bash
-# Set up the runtime environment for QClinux platform.
-export HOME=/opt
-source /usr/share/qirp-setup.sh
-export ROS_DOMAIN_ID=xx # Value range of ROS_DOMAIN_ID: [0, 232]
+# setup ros runtime environment
+source /opt/ros/jazzy/setup.bash
 
 # You can use defalut face image file
 ros2 launch sample_face_detection launch_with_image_publisher.py model_path:=/opt/model/
@@ -79,6 +115,10 @@ ros2 launch sample_face_detection launch_with_image_publisher.py image_path:=/op
 or # You can launch with qrb_ros_camera lacunch file
 ros2 launch sample_face_detection launch_with_qrb_ros_camera.py  model_path:=/opt/model/
 ```
+
+> **Note:**
+The USB camera launch code has not yet been uploaded to qualcomm-ppa repository.
+For USB camera usage, refer to [Build from source](#-build-from-source).
 
 When using this launch script, it will use the default parameters:
 
@@ -160,21 +200,59 @@ Then you can check the /mediaface_det_image ROS topic in rviz.
 
 ## 👨‍💻 Build from source
 
-<details>
-  <summary>Build from source details</summary>
+### Prerequisites
+>Refer to [Prerequisites](#prereq) section for installation instructions.
 
-Download the source code and build with colcon
+### Dependencies
+Install dependencies `ros-dev-tools`:
+```shell
+sudo add-apt-repository ppa:ubuntu-qcom-iot/qcom-ppa
+sudo add-apt-repository ppa:ubuntu-qcom-iot/qirp
+sudo apt update
+
+sudo apt install ros-jazzy-rclpy \
+  ros-jazzy-sensor-msgs \
+  ros-jazzy-std-msgs \
+  ros-jazzy-cv-bridge \
+  ros-jazzy-ament-index-python \
+  ros-jazzy-qrb-ros-tensor-list-msgs \
+  python3-opencv \
+  python3-numpy \
+  ros-jazzy-image-publisher \
+  ros-jazzy-qrb-ros-nn-inference \
+  ros-jazzy-qrb-ros-camera \
+  ros-jazzy-usb-cam
+```
+
+### Build Steps
+
+1. Download model
 
 ```bash
-source /usr/share/qirp-setup.sh
+sudo mkdir -p /opt/model && cd /opt/model
+sudo wget https://raw.githubusercontent.com/zmurez/MediaPipePyTorch/65f2549ba35cd61dfd29f402f6c21882a32fabb1/anchors_face.npy -O anchors_face.npy
+sudo wget https://huggingface.co/qualcomm/MediaPipe-Face-Detection/resolve/0dd669a326ec24a884e51b82741997299d937705/MediaPipeFaceDetector.bin -O MediaPipeFaceDetector.bin
+sudo wget https://huggingface.co/qualcomm/MediaPipe-Face-Detection/resolve/0dd669a326ec24a884e51b82741997299d937705/MediaPipeFaceLandmarkDetector.bin -O MediaPipeFaceLandmarkDetector.bin
+```
+
+2. Download source code and build
+
+```shell
+mkdir -p ~/qrb_ros_sample_ws/src && cd ~/qrb_ros_sample_ws/src
 git clone https://github.com/qualcomm-qrb-ros/qrb_ros_samples.git
-cd ai_vision/sample_face_detection
+cd ~/qrb_ros_sample_ws/src/qrb_ros_samples/ai_vision/sample_face_detection/
+
+sudo rosdep init
+rosdep update
+rosdep install -i --from-path ./ --rosdistro jazzy -y
+source /opt/ros/jazzy/setup.bash
 colcon build
 ```
 
-Run and debug
+3. Build an Run
 
 ```bash
+source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 # You can use defalut face image file
 ros2 launch sample_face_detection launch_with_image_publisher.py model_path:=/opt/model/
@@ -184,9 +262,15 @@ ros2 launch sample_face_detection launch_with_image_publisher.py image_path:=/op
 
 # You can launch with qrb ros camera
 ros2 launch sample_face_detection launch_with_qrb_ros_camera.py  model_path:=/opt/model/
+
+# You can launch with usb_cam (USB webcam)
+ros2 launch sample_face_detection launch_with_usb_cam.py  model_path:=/opt/model/
 ```
 
-</details>
+> **Note:** For `usb_cam`, image quality parameters (`brightness`, `contrast`, `saturation`, `sharpness`, `gain`, and `focus`) default to `-1` (camera driver defaults). Override them as launch arguments to tune for your USB camera, for example:
+> ```bash
+> ros2 launch sample_face_detection launch_with_usb_cam.py model_path:=/opt/model/ brightness:=128 contrast:=64 saturation:=80 sharpness:=50 gain:=0 focus:=0
+> ```
 
 ## 🤝 Contributing
 

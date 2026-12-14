@@ -1,0 +1,14 @@
+ros-lyrical-sample-hrnet-pose-estimation (1.0.0.1) resolute; urgency=high
+
+  * Fix abnormal exit oon ctrl+c interrupt signal
+  * Update camera config file in launch file
+
+ -- guohmiao <guohmiao@qti.qualcomm.com>  Tue, 16 Dec 2025 17:24:00 +0800
+
+ros-lyrical-sample-hrnet-pose-estimation (1.0.0) resolute; urgency=high
+
+  * First inital for debian release
+
+ -- guohmiao <guohmiao@qti.qualcomm.com>  Thu, 25 Sep 2025 09:36:38 -0000
+
+

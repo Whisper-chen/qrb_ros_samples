@@ -5,7 +5,7 @@
   <p align="center">
 </div>
 
-![](./resource/output.gif)
+![](https://github.com/qualcomm-qrb-ros/qrb_ros_samples/blob/gif/ai_vision/sample_resnet101/resource/output.gif)
 
 ---
 
@@ -21,6 +21,7 @@ The `sample_resnet101` is a Python-based ROS node that performs image classifica
 | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | [qrb ros camera](https://github.com/qualcomm-qrb-ros/qrb_ros_camera) | Qualcomm ROS 2 package that captures images with parameters and publishes them to ROS topics. |
 | image publisher                                              | Publishes image data to a ROS topic—can be camera frames, local files, or processed outputs. |
+| [usb_cam](https://github.com/ros-drivers/usb_cam) | A ROS Driver for V4L2 USB cameras, can publish video stream from a USB webcam. |
 | image classification preprocess                              | Subscribes to image data, reshapes/resizes it, and republishes it to a downstream topic. |
 | [qrb ros nn interface](https://github.com/qualcomm-qrb-ros/qrb_ros_nn_inference) | Loads a trained AI model, receives preprocessed images, performs inference, and publishes results. |
 | image classification postprocess                             | Matches inference output with label files and converts results into human-readable form. |
@@ -52,14 +53,20 @@ The `sample_resnet101` is a Python-based ROS node that performs image classifica
   <tr>
     <th>Development Hardware</th>
      <td>Qualcomm Dragonwing™ IQ-9075 EVK</td>
+     <td>Qualcomm Dragonwing™ IQ-8275 EVK</td>
   </tr>
   <tr>
     <th>Hardware Overview</th>
     <th><a href="https://www.qualcomm.com/products/internet-of-things/industrial-processors/iq9-series/iq-9075"><img src="https://s7d1.scene7.com/is/image/dmqualcommprod/dragonwing-IQ-9075-EVK?$QC_Responsive$&fmt=png-alpha" width="160"></a></th>
+    <th><a href="https://www.qualcomm.com/products/internet-of-things/industrial-processors/iq8-series/iq-8275"><img src="https://mintcdn.com/qualcomm-prod/kAKe9NmJg3DGZBpB/images/IQ-8275-light.png?fit=max&auto=format&n=kAKe9NmJg3DGZBpB&q=85&s=127e91e509493f24539905c6675a06ad" width="240"></a></th>
   </tr>
   <tr>
     <th>GMSL Camera Support</th>
     <td>LI-VENUS-OX03F10-OAX40-GM2A-118H(YUV)</td>
+  </tr>
+  <tr>
+    <th>Camera Support</th>
+    <td>Orbbec Gemini 335L (USB)</td>
   </tr>
 </table>
 
@@ -76,7 +83,7 @@ The `sample_resnet101` is a Python-based ROS node that performs image classifica
 Add Qualcomm IOT PPA for Ubuntu:
 
 ```bash
-sudo add-apt-repository ppa:ubuntu-qcom-iot/qcom-noble-ppa
+sudo add-apt-repository ppa:ubuntu-qcom-iot/qcom-ppa
 sudo add-apt-repository ppa:ubuntu-qcom-iot/qirp
 sudo apt update
 ```
@@ -96,10 +103,16 @@ sudo apt install ros-jazzy-sample-resnet101
 source /opt/ros/jazzy/setup.bash
 ros2 launch sample_resnet101 launch_with_image_publisher.py
 or # You can also replace this with a custom image file
-ros2 launch sample_resnet101 launch_with_image_publisher.py image_path:=/usr/share/sample_resnet101_quantized/cup.jpg
+ros2 launch sample_resnet101 launch_with_image_publisher.py image_path:=<your image path>
 or # You can launch with qrb ros camera
 ros2 launch sample_resnet101 launch_with_qrb_ros_camera.py
+or # You can launch with Orbbec camera (USB)
+ros2 launch sample_resnet101 launch_with_orbbec_camera.py
 ```
+
+> **Note:**
+The USB camera launch code has not yet been uploaded to qualcomm-ppa repository.
+For USB camera usage, refer to [Build from source](#-build-from-source).
 
 When using this launch script, it will use the default parameters:
 
@@ -129,31 +142,35 @@ It will send local glasses.jpg file, and outputs image at `10` Hz.
 The output for these commands:
 
 ```
-[INFO] [launch]: All log files can be found below /opt/.ros/log/1970-01-06-06-29-52-108238-qcs9075-iq-9075-evk-632119
+ubuntu@ubuntu:~/fulan/sample_resnet101$ ros2 launch sample_resnet101 launch_with_image_publisher.py
+[INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2025-11-13-06-59-30-271923-ubuntu-19419
 [INFO] [launch]: Default logging verbosity is set to INFO
-[INFO] [image_publisher_node-1]: process started with pid [632154]
-[INFO] [qrb_ros_resnet101-2]: process started with pid [632155]
-[INFO] [component_container-3]: process started with pid [632156]
-[INFO] [qrb_ros_resnet101_posprocess-4]: process started with pid [632157]
-[image_publisher_node-1] [INFO] [0000455392.470308424] [image_publisher_node]: Reset filename as '/usr/share/sample_resnet101/glasses.jpg'
-[image_publisher_node-1] [INFO] [0000455392.470388059] [image_publisher_node]: File name for publishing image is: /usr/share/sample_resnet101/glasses.jpg
-[image_publisher_node-1] [INFO] [0000455392.472134934] [image_publisher_node]: Flip horizontal image is: false
-[image_publisher_node-1] [INFO] [0000455392.472192642] [image_publisher_node]: Flip flip_vertical image is: false
-[image_publisher_node-1] [INFO] [0000455392.472981236] [image_publisher_node]: no camera_info_url exist
-[component_container-3] [INFO] [0000455392.608793059] [container]: Load Library: /usr/lib/libqrb_ros_inference_node.so
-[component_container-3] [INFO] [0000455392.614030976] [container]: Found class: rclcpp_components::NodeFactoryTemplate<qrb_ros::nn_inference::QrbRosInferenceNode>
-[component_container-3] [INFO] [0000455392.614125194] [container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<qrb_ros::nn_inference::QrbRosInferenceNode>
+[INFO] [image_publisher_node-1]: process started with pid [19443]
+[INFO] [qrb_ros_resnet101-2]: process started with pid [19444]
+[INFO] [component_container-3]: process started with pid [19445]
+[INFO] [qrb_ros_resnet101_posprocess-4]: process started with pid [19446]
+[image_publisher_node-1] /opt/ros/jazzy/lib/image_publisher/image_publisher_node: /lib/aarch64-linux-gnu/libOpenCL.so.1: no version information available (required by /lib/aarch64-linux-gnu/libavutil.so.58)
+[image_publisher_node-1] /opt/ros/jazzy/lib/image_publisher/image_publisher_node: /lib/aarch64-linux-gnu/libOpenCL.so.1: no version information available (required by /lib/aarch64-linux-gnu/libavutil.so.58)
+[component_container-3] [INFO] [1763017170.922404357] [container]: Load Library: /opt/ros/jazzy/lib/libqrb_ros_inference_node.so
+[component_container-3] [INFO] [1763017170.925104647] [container]: Found class: rclcpp_components::NodeFactoryTemplate<qrb_ros::nn_inference::QrbRosInferenceNode>
+[component_container-3] [INFO] [1763017170.925156575] [container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<qrb_ros::nn_inference::QrbRosInferenceNode>
 [component_container-3] [QRB INFO] Loading model from binary file: /opt/model/ResNet101_w8a8.bin
+[component_container-3]  <W> Initializing HtpProvider
 [component_container-3] [QRB INFO] /usr/lib/libQnnHtp.so initialize successfully
-[component_container-3] /prj/qct/webtech_scratch20/mlg_user_admin/qaisw_source_repo/rel/qairt-2.34.0/release/snpe_src/avante-tools/prebuilt/dsp/hexagon-sdk-5.4.0/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[image_publisher_node-1] [INFO] [1763017171.015774965] [image_publisher_node]: Reset filename as '/home/ubuntu/fulan/sample_resnet101/install/sample_resnet101/share/sample_resnet101/glasses.jpg'
+[image_publisher_node-1] [INFO] [1763017171.016006842] [image_publisher_node]: File name for publishing image is: /home/ubuntu/fulan/sample_resnet101/install/sample_resnet101/share/sample_resnet101/glasses.jpg
+[image_publisher_node-1] [INFO] [1763017171.049932058] [image_publisher_node]: Flip horizontal image is: false
+[image_publisher_node-1] [INFO] [1763017171.050000809] [image_publisher_node]: Flip flip_vertical image is: false
+[image_publisher_node-1] [INFO] [1763017171.051078842] [image_publisher_node]: no camera_info_url exist
+[component_container-3] /prj/qct/webtech_scratch20/mlg_user_admin/qaisw_source_repo/rel/qairt-2.39.0/release/snpe_src/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
 [component_container-3] [QRB INFO] Qnn device initialize successfully
+[component_container-3]  <W> Logs will be sent to the system's default channel
+[component_container-3]  <W> m_CFBCallbackInfoObj is not initialized, return emptyList
+[component_container-3]  <W> Logs will be sent to the system's default channel
 [component_container-3] [QRB INFO] Initialize Qnn graph from binary file successfully
-[component_container-3] [INFO] [0000455392.796449621] [nn_inference_node]: Inference init successfully!
+[component_container-3] [INFO] [1763017171.102869931] [nn_inference_node]: Inference init successfully!
 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/nn_inference_node' in container '/container'
-[qrb_ros_resnet101_posprocess-4] [INFO] [0000455393.048110246] [resnet101_postprocess_node]: Initial ROS Node resnet101
-[qrb_ros_resnet101_posprocess-4] [INFO] [0000455393.049362434] [resnet101_postprocess_node]: model path: /opt/model/
-[qrb_ros_resnet101-2] [INFO] [0000455393.063010350] [resnet101_node]: Initial ROS Node resnet101
-[component_container-3] [INFO] [0000455393.078229621] [nn_inference_node]: Got model input data, start executing inference...
+
 
 ```
 
@@ -162,7 +179,6 @@ Then you can check ROS topics with the name`/resnet101_output` in other shell te
 ```bash
 ros2 topic echo /resnet101_output
 data: 'sunglass
-
   '
 ```
 
@@ -172,6 +188,21 @@ data: 'sunglass
 
 <details>
   <summary>Build from source details</summary>
+Download AI model
+
+```
+sudo mkdir -p /opt/model && cd /opt/model
+sudo wget https://huggingface.co/qualcomm/ResNet101/resolve/121564046ebb2353d4a0aa67bf89c11e0c8e80d9/ResNet101_w8a8.bin?download=true -O ResNet101_w8a8.bin
+sudo wget https://raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt -O imagenet_labels.txt
+```
+
+Add qcom ppa
+
+```
+sudo add-apt-repository ppa:ubuntu-qcom-iot/qcom-ppa
+sudo add-apt-repository ppa:ubuntu-qcom-iot/qirp
+sudo apt update
+```
 
 Install dependencies
 
@@ -187,7 +218,7 @@ sudo apt install ros-jazzy-rclpy \
   ros-jazzy-image-publisher \
   ros-jazzy-qrb-ros-nn-inference \
   ros-jazzy-qrb-ros-camera \
-  ros-jazzy-image-publisher
+  ros-jazzy-usb-cam
 ```
 
 Download the source code and build with colcon
@@ -195,7 +226,7 @@ Download the source code and build with colcon
 ```bash
 source /opt/ros/jazzy/setup.bash
 git clone https://github.com/qualcomm-qrb-ros/qrb_ros_samples.git
-cd ai_vision/sample_resnet101
+cd qrb_ros_samples/ai_vision/sample_resnet101
 colcon build
 ```
 

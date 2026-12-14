@@ -7,7 +7,7 @@ package_name = 'sample_hrnet_pose_estimation'
 
 setup(
     name=package_name,
-    version='1.0.0',
+    version='1.0.1',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/ament_index/resource_index/packages',
@@ -18,7 +18,8 @@ setup(
         ('lib/' + package_name, [package_name + "/preprocess.py"]),
         ('lib/' + package_name, [package_name + "/postprocess.py"]),
         ('share/' + package_name, ['launch/' + "/launch_with_image_publisher.py"]),
-        ('share/' + package_name, ['launch/' + "/launch_with_qrb_ros_camera.py"])
+        ('share/' + package_name, ['launch/' + "/launch_with_qrb_ros_camera.py"]),
+        ('share/' + package_name, ['launch/' + "/launch_with_usb_cam.py"]),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

@@ -1,0 +1,12 @@
+Source: ros-lyrical-sample-apriltag
+Section: misc
+Priority: optional
+Maintainer: Peng Wang <penwang@qti.qualcomm.com>
+Build-Depends: debhelper-compat (= 13), ros-lyrical-ament-cmake-auto, ros-lyrical-ament-lint-auto <!nocheck>, ros-lyrical-ament-lint-common <!nocheck>
+Homepage: 
+Standards-Version: 3.9.2
+
+Package: ros-lyrical-sample-apriltag
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ros-lyrical-apriltag-ros, ros-lyrical-image-proc, ros-lyrical-qrb-ros-camera, ros-lyrical-qrb-ros-colorspace-convert, ros-lyrical-rclcpp-components, ros-lyrical-ros2launch
+Description: AprilTag sample package

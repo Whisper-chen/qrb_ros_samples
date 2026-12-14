@@ -1,0 +1,13 @@
+ros-lyrical-simulation-sample-pick-and-place (1.0.1.1) resolute; urgency=high
+
+  * Resolve URDF path error and integrate pick-and-place node.
+
+ -- Teng Fan <tengf@qti.qualcomm.com>  Thu, 09 Apr 2026 06:34:48 -0000
+
+ros-lyrical-simulation-sample-pick-and-place (1.0.1) resolute; urgency=high
+
+  * Initial release for simulation sample pick and place.
+
+ -- Teng Fan <tengf@qti.qualcomm.com>  Thu, 11 Sep 2025 09:04:16 -0000
+
+

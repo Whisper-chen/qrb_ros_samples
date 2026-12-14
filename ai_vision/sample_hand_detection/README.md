@@ -1,9 +1,13 @@
 <div align="center">
   <h1>AI Samples - Hand Landmark Detection</h1>
-  <img src="./resource/result.gif" style="zoom:80%;" />      
+  <img src="https://github.com/qualcomm-qrb-ros/qrb_ros_samples/blob/gif/ai_vision/sample_hand_detection/resource/result.gif" style="zoom:80%;" />      
   <a href="https://ubuntu.com/download/qualcomm-iot" target="_blank"><img src="https://img.shields.io/badge/Qualcomm%20Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Qualcomm Ubuntu"></a>
   <a href="https://docs.ros.org/en/jazzy/" target="_blank"><img src="https://img.shields.io/badge/ROS%20Jazzy-1c428a?style=for-the-badge&logo=ros&logoColor=white" alt="Jazzy"></a>
 </div>
+
+
+
+
 
 
 ## 👋 Overview
@@ -19,6 +23,7 @@ The model is sourced from [**MediaPipe Hand Landmark Detector**](https://aihub.q
 | Node Name                                                    | Function                                                     |
 | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | [qrb ros camera](https://github.com/qualcomm-qrb-ros/qrb_ros_camera) | Qualcomm ROS 2 package that captures images with parameters and publishes them to ROS topics. |
+| [usb_cam](https://github.com/ros-drivers/usb_cam) | A ROS Driver for V4L2 USB cameras, can publish video stream from a USB webcam. |
 | [qrb ros nn interface](https://github.com/qualcomm-qrb-ros/qrb_ros_nn_inference) | Loads a trained AI model, receives preprocessed images, performs inference, and publishes results. |
 | `qrb_ros_hand_detector`                                      | Subscribes to image topic, performs pre/post-processing, and publishes detection results. |
 | `palm_preprocessor`                                      | The palm_preprocessor module is responsible for preparing input image data for palm detection. It performs image resizing, normalization, and format conversion to match the input requirements of the palm detection model. |
@@ -47,7 +52,7 @@ The model is sourced from [**MediaPipe Hand Landmark Detector**](https://aihub.q
 | `/palm_detector_output_tensor`    | `<qrb_ros_tensor_list_msgs/msg/TensorList>`  | `qrb_ros_nn_inference`  |
 | `/landmark_detector_input_tensor` | `<qrb_ros_tensor_list_msgs/msg/TensorList>`  | `qrb_ros_hand_detector` |
 | `/landmark_detector_output_tensor`| `<qrb_ros_tensor_list_msgs/msg/TensorList>`  | `qrb_ros_nn_inference`  |
-| `/image_raw`                      | `<sensor_msgs.msg.Image>`                    | `qrb_ros_camera` |
+| `/image_raw`                      | `<sensor_msgs.msg.Image>`                    | `qrb_ros_camera, usb_cam_node` |
 
 ---
 
@@ -69,6 +74,11 @@ The model is sourced from [**MediaPipe Hand Landmark Detector**](https://aihub.q
     <td>LI-VENUS-OX03F10-OAX40-GM2A-118H(YUV)</td>
     <td>LI-VENUS-OX03F10-OAX40-GM2A-118H(YUV)</td>
   </tr>
+  <tr>
+    <th>Camera Support</th>
+    <td>Orbbec Gemini 335L (USB)</td>
+    <td>Orbbec Gemini 335L (USB)</td>
+  </tr>
 </table>
 
 ---
@@ -83,7 +93,7 @@ The model is sourced from [**MediaPipe Hand Landmark Detector**](https://aihub.q
 Add Qualcomm IOT PPA for Ubuntu:
 
 ```bash
-sudo add-apt-repository ppa:ubuntu-qcom-iot/qcom-noble-ppa
+sudo add-apt-repository ppa:ubuntu-qcom-iot/qcom-ppa
 sudo add-apt-repository ppa:ubuntu-qcom-iot/qirp
 sudo apt update
 ```
@@ -91,9 +101,10 @@ sudo apt update
 Install Debian package:
 
 ```bash
-sudo apt install qirp-sdk
+sudo apt install ros-jazzy-sample-hand-detection
 ```
 
+ros-jazzy-sample-hand-detection has already been added as a dependency of the qirp-sdk package. You can also install it by running `sudo apt install qirp-sdk`.
 
 ## 🚀 Usage
 
@@ -104,14 +115,25 @@ Run the sample on device
 
 ```bash
 # setup runtime environment
-source /usr/share/qirp-setup.sh
+source /opt/ros/jazzy/setup.bash
 
 # Launch the sample hand detection node with an image publisher, You can replace 'image_path' with the path to your desired image.
-ros2 launch sample_hand_detection launch_with_image_publisher.py image_path:=/opt/resource/input_image.jpg model_path:=/opt/model/
+ros2 launch sample_hand_detection launch_with_image_publisher.py image_path:=<path/for/your/image.jpg> model_path:=/opt/model/
 
 # Launch the sample hand detection node with qrb_ros_camera ros node.
 ros2 launch sample_hand_detection launch_with_qrb_ros_camera.py model_path:=/opt/model/
+
+# Launch the sample hand detection node with Orbbec camera (USB)
+ros2 launch sample_hand_detection launch_with_orbbec_camera.py model_path:=/opt/model/
 ```
+
+> **Note:**
+The USB camera launch code has not yet been uploaded to qualcomm-ppa repository.
+For USB camera usage, refer to [Build from source](#-build-from-source).
+
+**Note**  
+> This sample demonstrates how to build a pipeline using our ROS nodes. Due to the large data transmission of AI model inputs and outputs within ROS, prolonged operation may lead to reduced frame rates. If this happens, please relaunch the ROS nodes to restore normal performance.
+
 </details>
 
 ## 👨‍💻 Build from source
@@ -131,12 +153,21 @@ sudo apt install ros-jazzy-rclpy \
   python3-numpy \
   ros-jazzy-image-publisher \
   ros-jazzy-qrb-ros-nn-inference \
-  ros-jazzy-qrb-ros-camera
+  ros-jazzy-qrb-ros-camera \
+  ros-jazzy-usb-cam
+```
+
+Download AI models
+```bash
+sudo mkdir -p /opt/model && cd /opt/model
+sudo wget https://huggingface.co/qualcomm/MediaPipe-Hand-Detection/resolve/7c266a43cf0328c5e00c96007a339ae41ddffa65/MediaPipeHandDetector.bin
+sudo wget https://huggingface.co/qualcomm/MediaPipe-Hand-Detection/resolve/7c266a43cf0328c5e00c96007a339ae41ddffa65/MediaPipeHandLandmarkDetector.bin
+sudo wget https://raw.githubusercontent.com/zmurez/MediaPipePyTorch/65f2549ba35cd61dfd29f402f6c21882a32fabb1/anchors_palm.npy
 ```
 
 Download the source code and build
 ```bash
-source /usr/share/qirp-setup.sh
+source /opt/ros/jazzy/setup.bash
 git clone https://github.com/qualcomm-qrb-ros/qrb_ros_samples.git
 cd qrb_ros_samples/ai_vision/sample_hand_detection
 colcon build
@@ -146,7 +177,17 @@ Run
 ```bash
 source install/setup.bash
 ros2 launch sample_hand_detection launch_with_qrb_ros_camera.py model_path:=/opt/model/
+# Or launch with usb_cam (USB webcam)
+ros2 launch sample_hand_detection launch_with_usb_cam.py model_path:=/opt/model/
+
+# Or launch with Orbbec camera (USB)
+ros2 launch sample_hand_detection launch_with_orbbec_camera.py model_path:=/opt/model/
 ```
+
+> **Note:** For `usb_cam`, image quality parameters (`brightness`, `contrast`, `saturation`, `sharpness`, `gain`, and `focus`) default to `-1` (camera driver defaults). Override them as launch arguments to tune for your USB camera, for example:
+> ```bash
+> ros2 launch sample_hand_detection launch_with_usb_cam.py model_path:=/opt/model/ brightness:=128 contrast:=64 saturation:=80 sharpness:=50 gain:=0 focus:=0
+> ```
 </details>
 
 ## 🤝 Contributing

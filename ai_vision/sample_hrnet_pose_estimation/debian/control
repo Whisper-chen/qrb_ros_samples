@@ -1,0 +1,12 @@
+Source: ros-lyrical-sample-hrnet-pose-estimation
+Section: misc
+Priority: optional
+Maintainer: guohmiao <guohmiao@qti.qualcomm.com>
+Build-Depends: debhelper-compat (= 13), python3-numpy, python3-opencv, python3-pytest <!nocheck>, ros-lyrical-ament-cmake-python, ros-lyrical-ament-copyright <!nocheck>, ros-lyrical-ament-flake8 <!nocheck>, ros-lyrical-ament-index-python, ros-lyrical-ament-pep257 <!nocheck>, ros-lyrical-cv-bridge, ros-lyrical-geometry-msgs, ros-lyrical-qrb-ros-tensor-list-msgs, ros-lyrical-rclpy, ros-lyrical-sensor-msgs, python3-all, python3-setuptools, dh-python
+Homepage: 
+Standards-Version: 3.9.2
+
+Package: ros-lyrical-sample-hrnet-pose-estimation
+Architecture: any
+Depends: ${python3:Depends}, ${misc:Depends}, python3-numpy, python3-opencv, ros-lyrical-ament-index-python, ros-lyrical-cv-bridge, ros-lyrical-geometry-msgs, ros-lyrical-image-publisher, ros-lyrical-qrb-ros-camera, ros-lyrical-qrb-ros-nn-inference, ros-lyrical-qrb-ros-tensor-list-msgs, ros-lyrical-rclpy, ros-lyrical-sensor-msgs
+Description: sample_hrnet_pose_estimation is a Python-based human pose estimation ROS node that uses QNN for model inference.

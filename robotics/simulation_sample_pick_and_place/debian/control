@@ -1,0 +1,12 @@
+Source: ros-lyrical-simulation-sample-pick-and-place
+Section: misc
+Priority: optional
+Maintainer: Teng Fan <tengf@qti.qualcomm.com>
+Build-Depends: debhelper-compat ( =13 ), ros-lyrical-ament-cmake, ros-lyrical-eigen-stl-containers, ros-lyrical-geometry-msgs, ros-lyrical-moveit-msgs, ros-lyrical-moveit-ros-planning-interface, ros-lyrical-rclcpp, ros-lyrical-std-msgs, ros-lyrical-trajectory-msgs
+Homepage: 
+Standards-Version: 3.9.2
+
+Package: ros-lyrical-simulation-sample-pick-and-place
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ros-lyrical-eigen-stl-containers, ros-lyrical-geometry-msgs, ros-lyrical-moveit-configs-utils, ros-lyrical-moveit-msgs, ros-lyrical-moveit-planners, ros-lyrical-moveit-ros-planning-interface, ros-lyrical-moveit-simple-controller-manager, ros-lyrical-rclcpp, ros-lyrical-std-msgs, ros-lyrical-trajectory-msgs
+Description: ROS2 package for robot arm pick and place operations using MoveIt
